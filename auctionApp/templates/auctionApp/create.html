@@ -1,0 +1,12 @@
+<h1>Create new auction</h1>
+
+<form method="POST" action="/create/">
+    {% csrf_token %}
+    <label>Auction name</label><br>
+    <input type="text" name="auction_name"><br>
+    <label>Auction text</label><br>
+    <input type="text" name="auction_text" size="50"><br>
+    <label>Starting bid</label><br>
+    <input type="number" name="starting_bid" min="0"><br>
+    <button type="submit">Create new auction</button>
+</form>

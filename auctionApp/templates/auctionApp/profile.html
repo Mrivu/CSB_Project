@@ -1,0 +1,23 @@
+<h1>Logged in as {{ request.user.username }}</h1>
+<h3>Balance: {{ account.balance }}</h3>
+
+<h3>Your auctions:</h3>
+<p>
+    <ul>
+        {% for auction in auctionItems %}
+            <li><a href="/view/{{auction.id}}/">{{auction.auction_name}}</a></li>
+        {% endfor %}
+    </ul>
+</p>
+<form method="GET" action="/create/">
+    {% csrf_token %}
+
+    <button type="submit">Create new auction</button>
+</form>
+
+
+<form method="POST" action="/logout/">
+    {% csrf_token %}
+
+    <button type="submit">Logout</button>
+</form>

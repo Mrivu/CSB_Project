@@ -1,0 +1,36 @@
+<h1>{{ auction.auction_name }}</h1>
+<h1>Auctioneer: {{ auctioneer.username }}</h1>
+
+<h2>{{ auctionText }}</h2>
+
+<h2>list of bids</h2>
+<p>
+    <ul>
+        {% for bid in bids %}
+            <li>User <b>{{bid.owner.owner.username}}</b> bids <b>{{bid.amount}}</b></li>
+        {% endfor %}
+    </ul>
+</p>
+
+{% if request.user == auctioneer %}
+<form method="POST" action="close/">
+    {% csrf_token %}
+    <h2>As the owner, you can close the auction and confirm a transaction</h2> 
+    <button type="submit">End auction</button>
+</form>
+{% else %}
+<form method="POST" action="bid/">
+    {% csrf_token %}
+    <h2>Your balance: {{userAccount.balance}}</h2>
+    <label>Your bid:</label>
+    <input type="number" name="bidAmount" min={{hval}}>
+    <button type="submit">Add bid</button>
+</form>
+{% endif %}
+
+<form method="GET" action="/profile/">
+    {% csrf_token %}
+
+    <button type="submit">Back to Profile</button>
+</form>
+
