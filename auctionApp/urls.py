@@ -10,4 +10,6 @@ urlpatterns = [
     path('view/<uuid:auctionId>/', views.view, name='view'),
     path('view/<uuid:auctionId>/bid/', views.bid, name='bid'),
     path('view/<uuid:auctionId>/close/', views.close, name='close'),
+    path('hacking/', views.hacking, name='close'),
+    path('hacking/HACK_close/', views.hack_close, name='close'),
 ]

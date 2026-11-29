@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 import requests
 from .models import Account, AuctionItem, Bid
 
@@ -22,7 +23,8 @@ def login_view(request):
 def profile(request):
     userAccount = Account.objects.get(owner=request.user)
     auctionItems = AuctionItem.objects.filter(owner=userAccount)
-    return render(request, "auctionApp/profile.html", {"account": userAccount, "auctionItems": auctionItems})
+    globalAuctions = AuctionItem.objects.filter(~Q(owner=userAccount))
+    return render(request, "auctionApp/profile.html", {"account": userAccount, "auctionItems": auctionItems, "globalAuctions": globalAuctions})
 
 @login_required
 def logout_view(request):
@@ -59,6 +61,9 @@ def bid(request, auctionId):
         bidAmount = request.POST["bidAmount"]
         auction = AuctionItem.objects.get(id=auctionId)
         userAccount = Account.objects.get(owner=request.user)
+        if userAccount.owner == auction.owner.owner:
+            print("Trying to bid on own auction")
+            return redirect("/view/"+str(auctionId)+"/")
         bids = Bid.objects.filter(auctionItem=auction)
         if len(bids) > 0:
             highest_val = int(bids.order_by('-amount')[0].amount) + 1
@@ -72,6 +77,10 @@ def bid(request, auctionId):
 def close(request, auctionId):
     if request.method == "POST":
         auction = AuctionItem.objects.get(id=auctionId)
+        # BROKEN ACCESS CONTROL
+        #if request.user != auction.owner.owner:
+        #    print("Something malicious is going on")
+        #    return redirect("/view/"+str(auctionId)+"/")
         bids = Bid.objects.filter(auctionItem=auction)
         sortedBids = bids.order_by('-amount')
         for b in sortedBids:
@@ -83,4 +92,15 @@ def close(request, auctionId):
                 auction.delete()
                 return redirect("profile")
         return redirect("/view/"+str(auctionId)+"/")
+    else:
+        return redirect("/view/"+str(auctionId)+"/")
 
+def hacking(request):
+    return render(request, "auctionApp/hacking.html")
+
+def hack_close(request):
+    if request.method == "POST":
+        closeId = request.POST["closeId"]
+        close(request, closeId)
+        return redirect("/profile/")
+    return redirect("/hacking/")

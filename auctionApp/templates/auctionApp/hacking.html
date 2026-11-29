@@ -1,0 +1,7 @@
+<form method="POST" action="HACK_close/">
+    {% csrf_token %}
+
+    <label>Auction id to close:</label>
+    <input type="text" name="closeId">
+    <button type="submit">Close auction</button>
+</form>

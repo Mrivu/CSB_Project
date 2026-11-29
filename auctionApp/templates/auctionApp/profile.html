@@ -15,6 +15,15 @@
     <button type="submit">Create new auction</button>
 </form>
 
+<h3>Global auctions:</h3>
+<p>
+    <ul>
+        {% for auction in globalAuctions %}
+            <li><a href="/view/{{auction.id}}/">{{auction.auction_name}}</a></li>
+        {% endfor %}
+    </ul>
+</p>
+
 
 <form method="POST" action="/logout/">
     {% csrf_token %}
