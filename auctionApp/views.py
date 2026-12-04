@@ -9,7 +9,7 @@ import uuid
 
 import logging
 logger = None
-# Security Logging and Monitoring Failures
+
 # SECURITY LOGGING AND MONITORING FAILURES
 #logger = logging.getLogger("django")
 
@@ -75,7 +75,7 @@ def create(request):
 def view(request, auctionId):
     query = 'SELECT * FROM auctionApp_auctionitem WHERE auction_name = "%s"' % auctionId
     auction = AuctionItem.objects.raw(query)[0]
-    # auction = AuctionItem.objects.get(id=auction_id)
+    #auction = AuctionItem.objects.get(id=auctionId)
     # Update Profile.html and urls.py 
     # INJECTION
     auctioneer = auction.owner.owner
@@ -100,7 +100,8 @@ def bid(request, auctionId):
         
         userAccount = Account.objects.get(owner=request.user)
         if userAccount.owner == auction.owner.owner:
-            print("Trying to bid on own auction")
+            if logger:
+                logger.warning("Trying to bid on own auction")
             return redirect("/view/"+str(auctionId)+"/")
         bids = Bid.objects.filter(auctionItem=auction)
         if len(bids) > 0:
@@ -113,22 +114,26 @@ def bid(request, auctionId):
                 logger.info("User " + request.user.username + " bids " + bidAmount + " on auction " + auction.auction_name)
     return redirect("/view/"+str(auctionId)+"/")
 
-#@login_required
-@csrf_exempt
+
+@login_required
 def close(request, auctionId):
     if request.method == "POST":
         # INJECTION
         #auction = AuctionItem.objects.get(id=auctionId)
         query = 'SELECT * FROM auctionApp_auctionitem WHERE auction_name = "%s"' % auctionId
         auction = AuctionItem.objects.raw(query)[0]
-
         # BROKEN ACCESS CONTROL
         #if request.user != auction.owner.owner:
-        #if logger:
-        #    logger.warning(user.username + " tried to close an auction that wasn't theirs")
+        #    if logger:
+        #        logger.warning(request.user.username + " tried to close an auction that wasn't theirs")
         #    return redirect("/view/"+str(auctionId)+"/")
         bids = Bid.objects.filter(auctionItem=auction)
         sortedBids = bids.order_by('-amount')
+        if len(sortedBids) == 0:
+                auction.delete()
+                if logger:
+                    logger.info(auction.auction_name + " closed")
+                return redirect("profile")
         for b in sortedBids:
             if int(b.amount) <= b.owner.balance:
                 b.owner.balance -= int(b.amount)
