@@ -5,7 +5,8 @@
 <p>
     <ul>
         {% for auction in auctionItems %}
-            <li><a href="/view/{{auction.id}}/">{{auction.auction_name}}</a></li>
+            <!--<li><a href="/view/{{auction.id}}/">{{auction.auction_name}}</a></li>-->
+            <li><a href="/view/{{auction.auction_name}}/">{{auction.auction_name}}</a></li>
         {% endfor %}
     </ul>
 </p>
@@ -19,7 +20,8 @@
 <p>
     <ul>
         {% for auction in globalAuctions %}
-            <li><a href="/view/{{auction.id}}/">{{auction.auction_name}}</a></li>
+            <!--<li><a href="/view/{{auction.id}}/">{{auction.auction_name}}</a></li>-->
+            <li><a href="/view/{{auction.auction_name}}/">{{auction.auction_name}}</a></li>
         {% endfor %}
     </ul>
 </p>
