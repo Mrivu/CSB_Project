@@ -12,7 +12,7 @@ logger = None
 
 # SECURITY LOGGING AND MONITORING FAILURES
 #logger = logging.getLogger("django")
-
+# READ README FOR DATABASE INIT FORGOT TO WRITE IN REPORT
 import requests
 from .models import Account, AuctionItem, Bid
 
